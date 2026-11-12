@@ -3400,6 +3400,8 @@ mod tests {
             opacity: 1.,
             fallback: Hsla::transparent_black(),
             mask: 0,
+            mirror: false,
+            clamp: None,
         }
     }
 

@@ -1990,6 +1990,8 @@ mod tests {
             opacity: 1.,
             fallback: gpui::Hsla::transparent_black(),
             mask: 0,
+            mirror: false,
+            clamp: None,
         }
     }
 

@@ -1374,6 +1374,7 @@ pub struct Window {
     pub(crate) pending_input_observers: SingleSubscriberSet<AnyObserver>,
     prompt: Option<RenderablePromptHandle>,
     pub(crate) client_inset: Option<Pixels>,
+    client_titlebar_height: Pixels,
     /// The hitbox that has captured the pointer, if any.
     /// While captured, mouse events route to this hitbox regardless of hit testing.
     captured_hitbox: Option<HitboxId>,
@@ -2513,6 +2514,7 @@ impl Window {
             pending_input_observers: SingleSubscriberSet::new(),
             prompt: None,
             client_inset: None,
+            client_titlebar_height: px(0.),
             image_cache_stack: Vec::new(),
             captured_hitbox: None,
             #[cfg(any(feature = "inspector", debug_assertions))]
@@ -3338,6 +3340,28 @@ impl Window {
     /// Sets the client-drawn corner radii so platform effects can match the window's shape.
     pub fn set_client_corner_radii(&mut self, radii: Corners<Pixels>) {
         self.platform_window.set_client_corner_radii(radii);
+    }
+
+    /// The rounded corners, shadow and resize edges of a window under client-side decorations,
+    /// drawn by the platform outside the window's own size, so the window lays out as it does
+    /// under server-side ones (Wayland). In place of a [`Self::set_client_inset`]; it does nothing
+    /// under server-side decorations.
+    pub fn set_client_frame(&mut self, frame: Option<crate::ClientFrame>) {
+        self.platform_window.set_client_frame(frame);
+    }
+
+    /// Keep a floating window's content size when its client draws or removes a header.
+    pub fn set_client_titlebar_height(&mut self, height: Pixels) {
+        let delta = height - self.client_titlebar_height;
+        if delta == px(0.) || self.is_fullscreen() || self.is_maximized()
+            || matches!(self.window_decorations(), Decorations::Client { tiling } if tiling.is_tiled())
+        {
+            return;
+        }
+        self.client_titlebar_height = height;
+        self.viewport_size.height = (self.viewport_size.height + delta).max(px(1.));
+        self.platform_window.set_client_titlebar_height(height, self.viewport_size);
+        self.request_animation_frame();
     }
 
     /// Returns the client_inset value by [`Self::set_client_inset`].

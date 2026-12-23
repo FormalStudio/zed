@@ -2548,6 +2548,19 @@ impl PlatformWindow for WaylandWindow {
         }
     }
 
+    fn titlebar_gesture(&self, gesture: gpui::TitlebarGesture) -> bool {
+        let state = self.borrow();
+        let serial = state.client.get_serial(SerialKind::MousePress);
+        state.globals.gtk_shell.as_ref().is_some_and(|shell| {
+            shell.titlebar_gesture(
+                &state.surface,
+                &state.globals.seat,
+                serial.as_raw(),
+                gesture,
+            )
+        })
+    }
+
     fn start_window_move(&self) {
         let state = self.borrow();
         let serial = state.client.get_serial(SerialKind::MousePress);

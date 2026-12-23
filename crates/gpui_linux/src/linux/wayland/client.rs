@@ -271,6 +271,7 @@ pub struct Globals {
     pub system_bell: Option<xdg_system_bell_v1::XdgSystemBellV1>,
     pub toplevel_tag: Option<xdg_toplevel_tag_manager_v1::XdgToplevelTagManagerV1>,
     pub presentation: Option<wp_presentation::WpPresentation>,
+    pub gtk_shell: Option<super::gtk_shell::GtkShell>,
     pub executor: ForegroundExecutor,
     pub frame_ping: Ping,
 }
@@ -326,6 +327,7 @@ impl Globals {
             system_bell: globals.bind(&qh, 1..=1, ()).ok(),
             toplevel_tag: globals.bind(&qh, 1..=1, ()).ok(),
             presentation: globals.bind(&qh, 1..=1, ()).ok(),
+            gtk_shell: super::gtk_shell::GtkShell::bind(&globals),
             executor,
             qh,
             frame_ping,

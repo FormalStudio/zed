@@ -945,6 +945,10 @@ impl WaylandClientStatePtr {
         self.0.upgrade()
     }
 
+    pub fn window(&self, surface_id: &ObjectId) -> Option<WaylandWindowStatePtr> {
+        get_window(&mut self.try_get_client()?.borrow_mut(), surface_id)
+    }
+
     /// The only output, when exactly one is connected.
     pub fn sole_output(&self) -> Option<(ObjectId, Output)> {
         let client = self.try_get_client()?;
@@ -1771,6 +1775,7 @@ impl WaylandConnection {
             parent,
             popup_grab,
             target_output,
+            state.serial_tracker.pointer_press(),
         )?;
 
         if window.0.toplevel().is_some() {

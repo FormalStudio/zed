@@ -1162,6 +1162,10 @@ impl Platform for LinuxPlatform {
     }
 
     fn write_to_clipboard(&self, item: ClipboardItem) {
+        self.connection.borrow().write_to_clipboard(item);
+    }
+
+    fn try_write_to_clipboard(&self, item: ClipboardItem) -> bool {
         self.connection.borrow().write_to_clipboard(item)
     }
 

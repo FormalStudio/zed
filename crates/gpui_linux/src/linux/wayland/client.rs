@@ -1985,6 +1985,7 @@ impl WaylandConnection {
             }
             data_source.offer(state.clipboard.self_mime());
             primary_selection.set_selection(Some(&data_source), serial.as_raw());
+            state.clipboard.claimed_primary();
         }
     }
 
@@ -2011,6 +2012,7 @@ impl WaylandConnection {
             }
             data_source.offer(state.clipboard.self_mime());
             data_device.set_selection(Some(&data_source), serial.as_raw());
+            state.clipboard.claimed();
         }
     }
 
@@ -2020,6 +2022,19 @@ impl WaylandConnection {
 
     pub(crate) fn read_from_clipboard(&self) -> Option<gpui::ClipboardItem> {
         self.0.borrow_mut().clipboard.read()
+    }
+
+    /// Reads a selection without blocking this thread on its owner, which can take seconds or be
+    /// on this thread.
+    pub(crate) fn read_selection_async(
+        &self,
+        primary: bool,
+        executor: &gpui::BackgroundExecutor,
+    ) -> gpui::Task<Option<gpui::ClipboardItem>> {
+        self.0
+            .borrow_mut()
+            .clipboard
+            .read_async(primary, executor)
     }
 
     pub(crate) fn active_window(&self) -> Option<AnyWindowHandle> {

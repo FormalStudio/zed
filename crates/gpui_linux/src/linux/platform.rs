@@ -1180,7 +1180,8 @@ impl Platform for LinuxPlatform {
             .connection
             .borrow()
             .read_selection_async(false, &self.background_executor());
-        self.foreground_executor().spawn(async move { Ok(read.await) })
+        self.foreground_executor()
+            .spawn(async move { Ok(read.await) })
     }
 
     fn read_from_primary_async(&self) -> Task<Option<ClipboardItem>> {

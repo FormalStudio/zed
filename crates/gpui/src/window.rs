@@ -1304,6 +1304,8 @@ pub struct Window {
     sprite_atlas: Arc<dyn PlatformAtlas>,
     text_system: Rc<WindowTextSystem>,
     text_rendering_mode: Rc<Cell<TextRenderingMode>>,
+    #[cfg(target_os = "linux")]
+    font_smoothing: crate::FontSmoothing,
     rem_size: Pixels,
     /// The stack of override values for the window's rem size.
     ///
@@ -2467,6 +2469,8 @@ impl Window {
             sprite_atlas,
             text_system,
             text_rendering_mode: cx.text_rendering_mode.clone(),
+            #[cfg(target_os = "linux")]
+            font_smoothing: cx.font_smoothing,
             rem_size: px(16.),
             rem_size_override_stack: SmallVec::new(),
             viewport_size: content_size,
@@ -5455,6 +5459,14 @@ impl Window {
             color: style.color.unwrap_or_default().opacity(opacity),
             wavy: false.into(),
         });
+    }
+
+    #[cfg(target_os = "linux")]
+    pub(crate) fn change_smoothing(&mut self, mode: crate::FontSmoothing, keys: &[crate::AtlasKey]) {
+        self.font_smoothing = mode;
+        for key in keys {
+            self.sprite_atlas.remove(key);
+        }
     }
 
     /// Paints a monochrome (non-emoji) glyph into the scene for the next frame at the current z-index.
